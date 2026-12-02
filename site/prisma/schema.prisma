@@ -1,0 +1,163 @@
+// 个人网站数据模型
+// 核心约定：
+// 1) 授权是"栏目级"的，Grant.section 用点号分层（interests / interests.marathon）
+//    授予 interests 即隐含覆盖其下所有子栏目，便于以后细化而不改表结构
+// 2) 真实文本只存在于服务端；未授权时前端只拿到"形状"（行数、字数），由 shape.ts 计算，不落库
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         String    @default("GUEST") // OWNER | GUEST
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+  sessions     Session[]
+  grants       Grant[]
+}
+
+model Session {
+  // id 存的是 token 的 SHA-256，cookie 里放原文；库泄漏也无法直接冒充会话
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  userAgent String?
+
+  @@index([userId])
+}
+
+model Grant {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  section   String
+  note      String?
+  grantedAt DateTime @default(now())
+
+  @@unique([userId, section])
+  @@index([section])
+}
+
+// 站点级键值设置。目前只用一个键：site.background（整站背景图路径）
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// 首页卡片封面。section 对应 SECTIONS 里的 slug。
+// blurPath 是上传时预生成的强模糊版——未授权访客只拿得到这一张，原图永不下发。
+model ModuleCover {
+  section   String   @id
+  imagePath String
+  blurPath  String
+  updatedAt DateTime @updatedAt
+}
+
+// 访问申请。站主不开放注册，所有账号都从这条申请流里来。
+model AccessRequest {
+  id           String    @id @default(cuid())
+  email        String
+  name         String
+  passwordHash String
+  message      String?
+  sections     String // 逗号分隔的 slug，申请人想看的栏目
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt    DateTime  @default(now())
+  decidedAt    DateTime?
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+// 马拉松赛事
+model Event {
+  id          String    @id @default(cuid())
+  name        String
+  city        String
+  eventDate   DateTime
+  signupStart DateTime?
+  signupEnd   DateTime?
+  officialUrl String?
+  posterPath  String? // 私有目录相对路径，绝不放在 public 下
+  intro       String?
+  cityIntro   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([eventDate])
+}
+
+// chilichill 演出记录
+model Performance {
+  id        String   @id @default(cuid())
+  band      String   @default("chilichill")
+  date      DateTime
+  city      String
+  venue     String?
+  notes     String?
+  createdAt DateTime @default(now())
+  photos    Photo[]
+
+  @@index([date])
+}
+
+model Photo {
+  id            String       @id @default(cuid())
+  performanceId String?
+  performance   Performance? @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  filePath      String
+  thumbPath     String?
+  width         Int?
+  height        Int?
+  caption       String?
+  sortOrder     Int          @default(0)
+  createdAt     DateTime     @default(now())
+
+  @@index([performanceId])
+}
+
+// 胡思乱想：SPARK 思维闪光 / WORLDVIEW 成体系的世界观
+model Thought {
+  id        String   @id @default(cuid())
+  kind      String
+  title     String?
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+}
+
+model TimelineItem {
+  id        String   @id @default(cuid())
+  date      DateTime
+  title     String
+  body      String?
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// 私人信息（M5 才实装，字段先占位）
+model Secret {
+  id        String   @id @default(cuid())
+  title     String
+  account   String?
+  cipher    String
+  iv        String
+  url       String?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
