@@ -58,11 +58,13 @@ model Setting {
 
 // 首页卡片封面。section 对应 SECTIONS 里的 slug。
 // blurPath 是上传时预生成的强模糊版——未授权访客只拿得到这一张，原图永不下发。
+// originalPath 是裁剪前的整张原图（仅站主可经鉴权接口读取），用于以后重新裁剪。
 model ModuleCover {
-  section   String   @id
-  imagePath String
-  blurPath  String
-  updatedAt DateTime @updatedAt
+  section      String   @id
+  imagePath    String
+  blurPath     String
+  originalPath String?
+  updatedAt    DateTime @updatedAt
 }
 
 // 访问申请。站主不开放注册，所有账号都从这条申请流里来。

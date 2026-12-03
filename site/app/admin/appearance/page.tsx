@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import {
+  recropBackground,
+  recropCover,
   removeBackground,
   removeCover,
   uploadBackground,
@@ -9,6 +11,16 @@ import {
 import { SECTIONS } from "@/lib/access";
 import { getCovers } from "@/lib/covers";
 import { getSiteBackground } from "@/lib/settings";
+import { CropUpload } from "./CropUpload";
+
+const CARD_ASPECT = 3 / 4;
+
+const BACKGROUND_PRESETS = [
+  { label: "原始比例", ratio: null },
+  { label: "16 : 9", ratio: 16 / 9 },
+  { label: "3 : 2", ratio: 3 / 2 },
+  { label: "9 : 16", ratio: 9 / 16 },
+];
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "外观" };
@@ -31,7 +43,11 @@ export default async function AppearancePage({
       {ok ? <p className="notice">已保存。</p> : null}
       {err ? (
         <p className="notice notice-warn">
-          {err === "file" ? "只收 jpeg / png / webp / avif / gif 图片。" : "参数不对，没保存。"}
+          {err === "file"
+            ? "只收 jpeg / png / webp / avif / gif 图片。"
+            : err === "missing"
+              ? "找不到这张图的原记录，请先重新上传一次。"
+              : "参数不对，没保存。"}
         </p>
       ) : null}
 
@@ -51,12 +67,30 @@ export default async function AppearancePage({
           </div>
 
           <div className="asset-actions">
-            <form action={uploadBackground} className="upload-row">
-              <input type="file" name="file" accept="image/*" required />
-              <button className="btn btn-sm" type="submit">
-                {background ? "换一张" : "上传"}
-              </button>
-            </form>
+            <CropUpload
+              action={uploadBackground}
+              aspect={null}
+              maxLongEdge={2400}
+              presets={BACKGROUND_PRESETS}
+              safeArea
+              keepOriginal
+              label={background ? "换一张" : "上传"}
+              hint="不锁比例：拖动图片或缩放，拖四角可改取景框；虚线是桌面与手机大致能看到的范围。"
+            />
+
+            {background?.originalPath ? (
+              <CropUpload
+                action={recropBackground}
+                aspect={null}
+                maxLongEdge={2400}
+                presets={BACKGROUND_PRESETS}
+                safeArea
+                mode="recrop"
+                originalUrl="/api/background?variant=original"
+                label="重新裁剪"
+                ghost
+              />
+            ) : null}
 
             {background ? (
               <form action={removeBackground}>
@@ -72,7 +106,8 @@ export default async function AppearancePage({
       <section className="admin-section">
         <h2 className="admin-h2">卡片封面</h2>
         <p className="admin-note">
-          未授权时下发的是上传时生成的强模糊版，原图只在授权后被读取。
+          统一裁成 3:4。未授权时下发的是按裁剪结果生成的强模糊版，原图只在授权后被读取；
+          裁剪前的整张原图会留一份，方便以后重新取景。
         </p>
 
         <div className="cover-grid">
@@ -90,13 +125,28 @@ export default async function AppearancePage({
 
                 <div className="asset-body">
                   <strong>{section.title}</strong>
-                  <form action={uploadCover} className="upload-row">
-                    <input type="hidden" name="section" value={section.slug} />
-                    <input type="file" name="file" accept="image/*" required />
-                    <button className="btn btn-sm" type="submit">
-                      上传
-                    </button>
-                  </form>
+
+                  <CropUpload
+                    action={uploadCover}
+                    fields={{ section: section.slug }}
+                    aspect={CARD_ASPECT}
+                    outputWidth={1200}
+                    keepOriginal
+                    label={cover ? "重传" : "上传"}
+                  />
+
+                  {cover?.originalPath ? (
+                    <CropUpload
+                      action={recropCover}
+                      fields={{ section: section.slug }}
+                      aspect={CARD_ASPECT}
+                      outputWidth={1200}
+                      mode="recrop"
+                      originalUrl={`/api/cover/${section.slug}?variant=original`}
+                      label="重新裁剪"
+                      ghost
+                    />
+                  ) : null}
 
                   {cover ? (
                     <form action={removeCover}>
