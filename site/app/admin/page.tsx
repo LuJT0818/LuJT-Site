@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { decideRequest, revokeGrant } from "@/app/actions/admin";
 import { getSection, SECTIONS } from "@/lib/access";
 import { prisma } from "@/lib/db";
+import { requireOwner } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "审批与授权" };
@@ -13,6 +14,9 @@ function fmt(date: Date): string {
 }
 
 export default async function AdminPage() {
+  // 必须在任何查询之前：否则页面数据会随重定向的响应体下发
+  await requireOwner();
+
   const [pending, decided, guests] = await Promise.all([
     prisma.accessRequest.findMany({
       where: { status: "PENDING" },

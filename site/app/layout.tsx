@@ -41,6 +41,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="footer-inner">
             <span>{site.name}</span>
             <span>内容仅对获授权者开放</span>
+            {site.icp ? (
+              <a
+                className="footer-icp"
+                href="https://beian.miit.gov.cn"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                {site.icp}
+              </a>
+            ) : null}
           </div>
         </footer>
       </body>

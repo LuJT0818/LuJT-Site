@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/admin";
 import { SECTIONS } from "@/lib/access";
 import { getCovers } from "@/lib/covers";
+import { requireOwner } from "@/lib/guard";
 import { getSiteBackground } from "@/lib/settings";
 import { CropUpload } from "./CropUpload";
 
@@ -30,6 +31,9 @@ export default async function AppearancePage({
 }: {
   searchParams: Promise<{ ok?: string; err?: string }>;
 }) {
+  // 同样要在查询之前判定身份
+  await requireOwner();
+
   const { ok, err } = await searchParams;
   const [background, covers] = await Promise.all([getSiteBackground(), getCovers()]);
 

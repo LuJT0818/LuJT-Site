@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SECTIONS } from "@/lib/access";
-import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { requireOwner } from "@/lib/guard";
 import { isImage, removeUpload, saveBlurred, saveImage } from "@/lib/media";
 import {
   SITE_BACKGROUND_KEY,
@@ -18,12 +18,7 @@ function pickFile(formData: FormData, key: string): File | null {
   return raw instanceof File && raw.size > 0 ? raw : null;
 }
 
-async function requireOwner() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/admin");
-  if (user.role !== "OWNER") redirect("/");
-  return user;
-}
+
 
 /** 审批：通过时建号 + 按勾选写授权；拒绝只改状态 */
 export async function decideRequest(formData: FormData): Promise<void> {
