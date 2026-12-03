@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlurredLines } from "@/components/BlurredLines";
+import { InterestIndex } from "@/components/InterestIndex";
 import { INTERESTS } from "@/content/interests";
 import { canView, getSection } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
@@ -79,7 +80,7 @@ export default async function SectionPage({
   const user = await getCurrentUser();
   const open = await canView(user, def.slug);
   const isVault = def.slug === "vault";
-  const rows = isVault ? [] : await loadRows(def.slug);
+  const rows = isVault || def.slug === "interests" ? [] : await loadRows(def.slug);
 
   return (
     <div className="wrap">
@@ -113,7 +114,9 @@ export default async function SectionPage({
             </p>
           )}
 
-          {rows.length === 0 ? (
+          {def.slug === "interests" ? (
+            <InterestIndex entries={INTERESTS} open={open} />
+          ) : rows.length === 0 ? (
             <p className="empty">这一栏还空着。</p>
           ) : (
             rows.map((row) =>

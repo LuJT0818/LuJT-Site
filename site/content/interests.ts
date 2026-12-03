@@ -20,6 +20,7 @@ export const INTERESTS: InterestEntry[] = [
     title: "中长跑 · 马拉松",
     summary: "赛事日历与报名时间，按城市和日期排",
     body: "跑过的和打算跑的都在这里：比赛城市、时间、官网、海报和报名窗口。日历上点一天，下面就是那天的赛事，展开能看到赛道和城市。",
+    href: "/interests/marathon",
     stage: "building",
   },
   {

@@ -23,6 +23,7 @@ model User {
   lastLoginAt  DateTime?
   sessions     Session[]
   grants       Grant[]
+  eventFollows EventFollow[]
 }
 
 model Session {
@@ -97,8 +98,22 @@ model Event {
   cityIntro   String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  follows     EventFollow[]
 
   @@index([eventDate])
+}
+
+// 赛事关注。按用户存，所以"右侧报名赛事"每个人看到的都是自己的清单。
+model EventFollow {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+  @@index([userId])
 }
 
 // chilichill 演出记录
