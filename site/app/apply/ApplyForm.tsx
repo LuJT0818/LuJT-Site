@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { applyAction, type ApplyState } from "@/app/actions/apply";
 
+// 兴趣爱好已是公开栏目，不再出现在申请选项里
 const CHOICES = [
-  { slug: "interests", label: "兴趣爱好" },
   { slug: "timeline", label: "成长时间线" },
   { slug: "thoughts", label: "胡思乱想" },
 ];
@@ -72,7 +72,7 @@ export function ApplyForm() {
             </label>
           ))}
         </div>
-        <p className="field-hint">私人信息那一栏不对外，选不了。</p>
+        <p className="field-hint">兴趣爱好已经公开，不用申请；私人信息那一栏不对外。</p>
       </fieldset>
 
       <label className="field">

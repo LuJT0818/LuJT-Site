@@ -84,6 +84,7 @@ export default async function ItemPage({
             events={data.events}
             followedIds={data.followedIds}
             today={today}
+            canFollow={Boolean(user)}
           />
         ) : (
           <MarathonLocked index={entry.index} sectionTitle={def.title} />

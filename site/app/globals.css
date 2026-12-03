@@ -403,6 +403,20 @@ button {
   box-shadow: 0 10px 28px -18px rgba(30, 22, 12, 0.55);
 }
 
+/* 未授权：不是链接，也不给悬停反馈 */
+.card-locked {
+  cursor: default;
+}
+
+.card-locked:hover {
+  border-color: var(--rule);
+  box-shadow: none;
+}
+
+.card-locked:hover .card-media img {
+  transform: none;
+}
+
 .card-media {
   position: absolute;
   inset: 0;

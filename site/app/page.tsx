@@ -61,41 +61,51 @@ export default async function HomePage() {
       </div>
 
       <CardRail>
-        {cards.map((card) => (
-          <Link
-            href={`/${card.slug}`}
-            key={card.slug}
-            className={`card ${card.hasCover ? "" : "card-plain"}`}
-            data-card
-          >
-            <span className="card-media" aria-hidden="true">
-              {card.hasCover && <img src={`/api/cover/${card.slug}`} alt="" />}
-              <span className="card-scrim" />
-            </span>
+        {cards.map((card) => {
+          const className = `card${card.hasCover ? "" : " card-plain"}${card.open ? "" : " card-locked"}`;
 
-            <span className="card-index">{card.index}</span>
-            {!card.open && (
-              <span className="card-lock" title="未授权">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <rect x="5" y="10.5" width="14" height="9.5" rx="1.6" />
-                  <path d="M8.4 10.5V7.8a3.6 3.6 0 0 1 7.2 0v2.7" />
-                </svg>
+          const inner = (
+            <>
+              <span className="card-media" aria-hidden="true">
+                {card.hasCover && <img src={`/api/cover/${card.slug}`} alt="" />}
+                <span className="card-scrim" />
               </span>
-            )}
 
-            <span className="card-body">
-              <span className="card-title">{card.title}</span>
-              {card.open ? (
-                <span className="card-line">{card.excerpt}</span>
-              ) : (
-                <BlurredLines lines={card.shape} className="on-dark" />
+              <span className="card-index">{card.index}</span>
+              {!card.open && (
+                <span className="card-lock" title="未授权">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                    <rect x="5" y="10.5" width="14" height="9.5" rx="1.6" />
+                    <path d="M8.4 10.5V7.8a3.6 3.6 0 0 1 7.2 0v2.7" />
+                  </svg>
+                </span>
               )}
-              <span className="card-foot">
-                {card.open ? "可读" : card.slug === "vault" ? "仅站主" : "未授权"}
+
+              <span className="card-body">
+                <span className="card-title">{card.title}</span>
+                {card.open ? (
+                  <span className="card-line">{card.excerpt}</span>
+                ) : (
+                  <BlurredLines lines={card.shape} className="on-dark" />
+                )}
+                <span className="card-foot">
+                  {card.open ? "可读" : card.slug === "vault" ? "仅站主" : "未授权"}
+                </span>
               </span>
-            </span>
-          </Link>
-        ))}
+            </>
+          );
+
+          // 未授权的栏目不渲染成链接：连点都点不进去
+          return card.open ? (
+            <Link key={card.slug} href={`/${card.slug}`} className={className} data-card>
+              {inner}
+            </Link>
+          ) : (
+            <div key={card.slug} className={className} data-card aria-disabled="true">
+              {inner}
+            </div>
+          );
+        })}
       </CardRail>
 
       {!user && (

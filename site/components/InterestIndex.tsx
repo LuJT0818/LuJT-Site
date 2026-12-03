@@ -24,7 +24,8 @@ export function InterestIndex({
   return (
     <div className="dir">
       {entries.map((entry) => {
-        const clickable = Boolean(entry.href);
+        // 未授权时整行不可点：不渲染成链接
+        const clickable = open && Boolean(entry.href);
         const stage = entry.stage ?? "planning";
         const flag = STAGE_LABEL[stage] ?? "";
 
@@ -54,14 +55,12 @@ export function InterestIndex({
 
             <span className="dir-side">
               {!open ? (
-                clickable ? (
-                  <span className="dir-lock" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                      <rect x="5" y="10.5" width="14" height="9.5" rx="1.6" />
-                      <path d="M8.4 10.5V7.8a3.6 3.6 0 0 1 7.2 0v2.7" />
-                    </svg>
-                  </span>
-                ) : null
+                <span className="dir-lock" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                    <rect x="5" y="10.5" width="14" height="9.5" rx="1.6" />
+                    <path d="M8.4 10.5V7.8a3.6 3.6 0 0 1 7.2 0v2.7" />
+                  </svg>
+                </span>
               ) : (
                 <>
                   {flag ? <span className="dir-flag">{flag}</span> : null}

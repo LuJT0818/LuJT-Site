@@ -8,6 +8,8 @@ export type SectionDef = {
   summary: string;
   /** 是否可对外授权；私人信息这一栏永远为 false */
   grantable: boolean;
+  /** 公开栏目：任何人（含未登录）都能读，且不再进入授权流程 */
+  public?: boolean;
 };
 
 /**
@@ -20,7 +22,8 @@ export const SECTIONS: SectionDef[] = [
     index: "01",
     title: "兴趣爱好",
     summary: "跑步、乐队、游戏、代码，还有一些没列完的",
-    grantable: true,
+    grantable: false,
+    public: true,
   },
   {
     slug: "timeline",
@@ -49,11 +52,19 @@ export function getSection(slug: string): SectionDef | undefined {
   return SECTIONS.find((s) => s.slug === slug);
 }
 
+/** 栏目是否对所有人开放（含其子条目） */
+export function isPublicSection(section: string): boolean {
+  return SECTIONS.some(
+    (def) => def.public && (section === def.slug || section.startsWith(`${def.slug}.`)),
+  );
+}
+
 /**
  * 判断某个用户能否读取某个栏目。
- * 三层：站主全通；私人信息永不外放；其余看 Grant 是否命中（含子栏目前缀）。
+ * 顺序：公开栏目直接放行 → 站主全通 → 私人信息永不外放 → 其余看 Grant（含子栏目前缀）。
  */
 export async function canView(user: SessionUser | null, section: string): Promise<boolean> {
+  if (isPublicSection(section)) return true;
   if (!user) return false;
   if (user.role === "OWNER") return true;
   if (section === "vault" || section.startsWith("vault.")) return false;

@@ -29,6 +29,8 @@ type Props = {
   events: EventCardData[];
   followedIds: string[];
   today: string;
+  /** 未登录时不给关注入口：关注是按用户存的 */
+  canFollow: boolean;
 };
 
 export function MarathonBoard({
@@ -40,6 +42,7 @@ export function MarathonBoard({
   events,
   followedIds,
   today,
+  canFollow,
 }: Props) {
   const start = today.split("-").map(Number);
   const [view, setView] = useState({ y: start[0], m: start[1] });
@@ -211,16 +214,18 @@ export function MarathonBoard({
                   <span className="ev-caret" aria-hidden="true" />
                 </button>
 
-                <button
-                  type="button"
-                  className={isFollowed ? "ev-star is-on" : "ev-star"}
-                  onClick={() => toggleFollow(event.id)}
-                  aria-pressed={isFollowed}
-                  aria-label={isFollowed ? "取消关注" : "关注这场赛事"}
-                  title={isFollowed ? "取消关注" : "关注"}
-                >
-                  {isFollowed ? "★" : "☆"}
-                </button>
+                {canFollow ? (
+                  <button
+                    type="button"
+                    className={isFollowed ? "ev-star is-on" : "ev-star"}
+                    onClick={() => toggleFollow(event.id)}
+                    aria-pressed={isFollowed}
+                    aria-label={isFollowed ? "取消关注" : "关注这场赛事"}
+                    title={isFollowed ? "取消关注" : "关注"}
+                  >
+                    {isFollowed ? "★" : "☆"}
+                  </button>
+                ) : null}
 
                 <div className="ev-panel">
                   <div className="ev-inner">
@@ -250,7 +255,9 @@ export function MarathonBoard({
           <p className="follow-note">关注过的赛事收在这里。</p>
 
           {followedEvents.length === 0 ? (
-            <p className="follow-empty">还没有关注。点卡片右上角的 ☆。</p>
+            <p className="follow-empty">
+              {canFollow ? "还没有关注。点卡片右上角的 ☆。" : "登录之后才能把赛事收进来。"}
+            </p>
           ) : (
             followedEvents.map((event) => (
               <button
