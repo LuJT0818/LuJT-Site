@@ -277,7 +277,7 @@ type DialogProps = {
   onConfirm: (blob: Blob) => void;
 };
 
-function CropDialog({
+export function CropDialog({
   src,
   aspect,
   outputWidth,

@@ -85,6 +85,7 @@ export default async function ItemPage({
             followedIds={data.followedIds}
             today={today}
             canFollow={Boolean(user)}
+            canEdit={user?.role === "OWNER"}
           />
         ) : (
           <MarathonLocked index={entry.index} sectionTitle={def.title} />

@@ -2062,3 +2062,195 @@ a.dir-row:hover .dir-title {
     max-width: 360px;
   }
 }
+
+/* ---------- 新增赛事：虚线入口 ---------- */
+.ev-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 118px;
+  margin-top: 12px;
+  border: 1px dashed var(--rule-strong);
+  background: color-mix(in srgb, var(--paper-raised) 40%, transparent);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.ev-add:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--paper-tint) 45%, transparent);
+}
+
+.ev-add-plus {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.ev-add-plus::before,
+.ev-add-plus::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.ev-add-plus::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-0.5px);
+}
+
+.ev-add-plus::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-0.5px);
+}
+
+.ev-add-text {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.ev.is-new {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-tint);
+}
+
+/* ---------- 通用弹窗（新增赛事） ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(18, 16, 11, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.modal-panel {
+  width: min(720px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 24px 26px 20px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.7);
+}
+
+.modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 18px;
+}
+
+.modal-head strong {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.modal-sub {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.date-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-pair input {
+  flex: 1;
+  min-width: 0;
+}
+
+.date-sep {
+  color: var(--ink-faint);
+}
+
+/* 海报选择 */
+.poster-pick {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+
+.poster-thumb {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 1px dashed var(--rule-strong);
+  background: var(--paper-tint);
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.poster-thumb:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.poster-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.poster-empty {
+  font-size: 18px;
+}
+
+.poster-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.poster-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .modal-panel {
+    padding: 18px 16px 14px;
+  }
+
+  .poster-pick {
+    gap: 12px;
+  }
+}

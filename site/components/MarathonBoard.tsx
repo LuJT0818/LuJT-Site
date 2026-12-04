@@ -6,6 +6,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { toggleEventFollow } from "@/app/actions/events";
 import { dayKey, monthCells, pad2, WEEK_LABELS } from "@/lib/calendar";
 import type { EventCardData } from "@/lib/events";
+import { EventFormDialog } from "./EventFormDialog";
 
 function pretty(iso: string): string {
   return iso.replace(/-/g, ".");
@@ -31,6 +32,8 @@ type Props = {
   today: string;
   /** 未登录时不给关注入口：关注是按用户存的 */
   canFollow: boolean;
+  /** 只有站主能新增赛事 */
+  canEdit: boolean;
 };
 
 export function MarathonBoard({
@@ -43,12 +46,15 @@ export function MarathonBoard({
   followedIds,
   today,
   canFollow,
+  canEdit,
 }: Props) {
   const start = today.split("-").map(Number);
   const [view, setView] = useState({ y: start[0], m: start[1] });
   const [selected, setSelected] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [followed, setFollowed] = useState<string[]>(followedIds);
+  const [formOpen, setFormOpen] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const cards = useRef<Record<string, HTMLElement | null>>({});
 
@@ -83,6 +89,20 @@ export function MarathonBoard({
     window.setTimeout(() => {
       cards.current[id]?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 80);
+  }
+
+  /** 新增成功后：切到那个月、选中那天、展开并高亮新卡片 */
+  function handleCreated(id: string, date: string) {
+    const [y, m] = date.split("-").map(Number);
+    setFormOpen(false);
+    setView({ y, m });
+    setSelected(date);
+    setExpanded((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setFlash(id);
+    window.setTimeout(() => setFlash(null), 2400);
+    window.setTimeout(() => {
+      cards.current[id]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 500);
   }
 
   function toggleFollow(id: string) {
@@ -183,7 +203,9 @@ export function MarathonBoard({
             return (
               <article
                 key={event.id}
-                className={open ? "ev is-open" : "ev"}
+                className={["ev", open ? "is-open" : "", flash === event.id ? "is-new" : ""]
+                  .filter(Boolean)
+                  .join(" ")}
                 ref={(el) => {
                   cards.current[event.id] = el;
                 }}
@@ -247,6 +269,18 @@ export function MarathonBoard({
             );
           })
         )}
+
+        {canEdit ? (
+          <button
+            type="button"
+            className="ev-add"
+            onClick={() => setFormOpen(true)}
+            aria-label="新增赛事"
+          >
+            <span className="ev-add-plus" aria-hidden="true" />
+            <span className="ev-add-text">新增赛事</span>
+          </button>
+        ) : null}
       </section>
 
       <aside className="marathon-side">
@@ -274,6 +308,14 @@ export function MarathonBoard({
           )}
         </div>
       </aside>
+
+      {formOpen ? (
+        <EventFormDialog
+          defaultDate={selected}
+          onClose={() => setFormOpen(false)}
+          onCreated={handleCreated}
+        />
+      ) : null}
     </div>
   );
 }
