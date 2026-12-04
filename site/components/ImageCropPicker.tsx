@@ -10,6 +10,8 @@ type Props = {
   aspect: number;
   /** 导出宽度 */
   outputWidth: number;
+  /** 已有的海报地址（编辑时显示），清除后回到空态 */
+  initialPreview?: string;
   onChange: (blob: Blob | null) => void;
   hint?: string;
 };
@@ -18,10 +20,17 @@ type Props = {
  * 选图 → 裁剪 → 返回 Blob。和外观页的上传组件不同，这里不直接提交，
  * 结果交给外层表单一起提交。
  */
-export function ImageCropPicker({ aspect, outputWidth, onChange, hint }: Props) {
+export function ImageCropPicker({
+  aspect,
+  outputWidth,
+  initialPreview,
+  onChange,
+  hint,
+}: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const ownedPreview = useRef<string | null>(null);
   const [src, setSrc] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(initialPreview ?? null);
   const [error, setError] = useState<string | null>(null);
 
   function pick(file: File | null | undefined) {
@@ -39,8 +48,9 @@ export function ImageCropPicker({ aspect, outputWidth, onChange, hint }: Props) 
 
   function confirm(blob: Blob) {
     const url = URL.createObjectURL(blob);
-    if (preview) URL.revokeObjectURL(preview);
     if (src) URL.revokeObjectURL(src);
+    if (ownedPreview.current) URL.revokeObjectURL(ownedPreview.current);
+    ownedPreview.current = url;
     setPreview(url);
     setSrc(null);
     onChange(blob);
@@ -52,7 +62,10 @@ export function ImageCropPicker({ aspect, outputWidth, onChange, hint }: Props) 
   }
 
   function clear() {
-    if (preview) URL.revokeObjectURL(preview);
+    if (ownedPreview.current) {
+      URL.revokeObjectURL(ownedPreview.current);
+      ownedPreview.current = null;
+    }
     setPreview(null);
     onChange(null);
   }
@@ -75,7 +88,7 @@ export function ImageCropPicker({ aspect, outputWidth, onChange, hint }: Props) 
             className="btn-ghost btn-sm"
             onClick={() => inputRef.current?.click()}
           >
-            {preview ? "重新选择" : "选择图片"}
+            {preview ? "更换图片" : "选择图片"}
           </button>
           {preview ? (
             <button type="button" className="btn-ghost btn-sm" onClick={clear}>

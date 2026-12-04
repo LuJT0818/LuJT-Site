@@ -1826,7 +1826,7 @@ a.dir-row:hover .dir-title {
   align-items: center;
   gap: 16px;
   width: 100%;
-  padding: 14px 46px 14px 16px;
+  padding: 14px 100px 14px 16px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -1904,13 +1904,19 @@ a.dir-row:hover .dir-title {
   transform: rotate(-135deg);
 }
 
-.ev-star {
+.ev-tools {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 6px;
+  right: 8px;
   z-index: 2;
-  width: 30px;
-  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ev-icon {
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border: 0;
@@ -1922,13 +1928,17 @@ a.dir-row:hover .dir-title {
   transition: color 150ms ease, transform 150ms ease;
 }
 
-.ev-star:hover {
+.ev-icon:hover {
   color: var(--accent);
-  transform: scale(1.12);
+  transform: translateY(-1px);
 }
 
-.ev-star.is-on {
+.ev-icon.is-on {
   color: var(--accent);
+}
+
+.ev-icon-danger:hover {
+  color: #a3402f;
 }
 
 /* 折叠：用 grid-template-rows 做"灵动"的高度过渡 */

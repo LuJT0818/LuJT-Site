@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useMemo, useRef, useState, useTransition } from "react";
-import { toggleEventFollow } from "@/app/actions/events";
+import { deleteEvent, toggleEventFollow } from "@/app/actions/events";
 import { dayKey, monthCells, pad2, WEEK_LABELS } from "@/lib/calendar";
 import type { EventCardData } from "@/lib/events";
 import { EventFormDialog } from "./EventFormDialog";
@@ -54,6 +54,7 @@ export function MarathonBoard({
   const [expanded, setExpanded] = useState<string[]>([]);
   const [followed, setFollowed] = useState<string[]>(followedIds);
   const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<EventCardData | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const cards = useRef<Record<string, HTMLElement | null>>({});
@@ -91,10 +92,11 @@ export function MarathonBoard({
     }, 80);
   }
 
-  /** 新增成功后：切到那个月、选中那天、展开并高亮新卡片 */
-  function handleCreated(id: string, date: string) {
+  /** 新增/编辑成功后：切到那个月、选中那天、展开并高亮该卡片 */
+  function handleSaved(id: string, date: string) {
     const [y, m] = date.split("-").map(Number);
     setFormOpen(false);
+    setEditing(null);
     setView({ y, m });
     setSelected(date);
     setExpanded((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -103,6 +105,14 @@ export function MarathonBoard({
     window.setTimeout(() => {
       cards.current[id]?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 500);
+  }
+
+  async function removeEvent(event: EventCardData) {
+    if (!window.confirm(`删除《${event.name}》？海报也会一并删掉。`)) return;
+
+    const fd = new FormData();
+    fd.append("id", event.id);
+    await deleteEvent(fd);
   }
 
   function toggleFollow(id: string) {
@@ -236,17 +246,51 @@ export function MarathonBoard({
                   <span className="ev-caret" aria-hidden="true" />
                 </button>
 
-                {canFollow ? (
-                  <button
-                    type="button"
-                    className={isFollowed ? "ev-star is-on" : "ev-star"}
-                    onClick={() => toggleFollow(event.id)}
-                    aria-pressed={isFollowed}
-                    aria-label={isFollowed ? "取消关注" : "关注这场赛事"}
-                    title={isFollowed ? "取消关注" : "关注"}
-                  >
-                    {isFollowed ? "★" : "☆"}
-                  </button>
+                {canFollow || canEdit ? (
+                  <div className="ev-tools">
+                    {canFollow ? (
+                      <button
+                        type="button"
+                        className={isFollowed ? "ev-icon ev-star is-on" : "ev-icon ev-star"}
+                        onClick={() => toggleFollow(event.id)}
+                        aria-pressed={isFollowed}
+                        aria-label={isFollowed ? "取消关注" : "关注这场赛事"}
+                        title={isFollowed ? "取消关注" : "关注"}
+                      >
+                        {isFollowed ? "★" : "☆"}
+                      </button>
+                    ) : null}
+
+                    {canEdit ? (
+                      <>
+                        <button
+                          type="button"
+                          className="ev-icon"
+                          onClick={() => setEditing(event)}
+                          aria-label="编辑这场赛事"
+                          title="编辑"
+                        >
+                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+                            <path d="M13.5 6.5l4 4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="ev-icon ev-icon-danger"
+                          onClick={() => removeEvent(event)}
+                          aria-label="删除这场赛事"
+                          title="删除"
+                        >
+                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M5 7h14" />
+                            <path d="M9 7V5h6v2" />
+                            <path d="M7.5 7l1 12h7l1-12" />
+                          </svg>
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
                 ) : null}
 
                 <div className="ev-panel">
@@ -309,11 +353,16 @@ export function MarathonBoard({
         </div>
       </aside>
 
-      {formOpen ? (
+      {formOpen || editing ? (
         <EventFormDialog
+          mode={editing ? "edit" : "create"}
+          initial={editing ?? undefined}
           defaultDate={selected}
-          onClose={() => setFormOpen(false)}
-          onCreated={handleCreated}
+          onClose={() => {
+            setFormOpen(false);
+            setEditing(null);
+          }}
+          onSaved={handleSaved}
         />
       ) : null}
     </div>
